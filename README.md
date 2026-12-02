@@ -103,6 +103,15 @@ calls `POST $SITE_URL/api/revalidate`.
 (fetch the data MSE provides; for HTML use `parseTradeHistory`, `parseNav`, `parseBlockTrades` from
 `src/lib/mse-html.ts`), register it in `resolveSource`, and set `INGEST_SOURCE` accordingly.
 
+## Branches
+
+| Branch | Purpose | Who pushes |
+| --- | --- | --- |
+| `dev` | integration branch; every push gets a Vercel preview deployment and runs CI | all collaborators |
+| `main` | production: every push deploys to https://mfg-market-data.vercel.app | repository owner only (merge `dev` → `main` via pull request) |
+
+Work on a feature branch or directly on `dev`; open a pull request `dev` → `main` when it is ready to ship.
+
 ## Deploying
 
 ### Database (Neon or Supabase)
