@@ -1,0 +1,38 @@
+name: Daily ingest
+
+on:
+  schedule:
+    # 18:00 Asia/Ulaanbaatar (UTC+8, no DST) on weekdays
+    - cron: "0 10 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      full_resync:
+        description: "Re-fetch the full history instead of only new dates"
+        type: boolean
+        default: false
+
+concurrency:
+  group: ingest
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    # Scheduled runs stay off until a data source exists: set the repository variable
+    # INGEST_ENABLED=true once MSE access is in place (see docs/mse-data-request.md).
+    if: github.event_name == 'workflow_dispatch' || vars.INGEST_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Ingest
+        run: npm run ingest -- ${{ inputs.full_resync && '--full' || '' }}
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
+          SITE_URL: ${{ secrets.SITE_URL }}
+          INGEST_SOURCE: ${{ vars.INGEST_SOURCE }}
